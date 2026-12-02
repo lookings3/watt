@@ -2,9 +2,16 @@
 
 [English](README.md) | 한국어 | [Deutsch](README.de.md) | [日本語](README.ja.md)
 
-<img src="docs/screenshot.png" alt="Watt 패널" width="360">
+<img src="docs/screenshot-ko.png" alt="Watt 배터리 요약 화면" width="310">
 
-Apple Silicon 맥북용 메뉴바 배터리 앱입니다. 잔량, 전력 흐름, 온도, 배터리 수명, 기록 그래프를 보여주고 메뉴바에서 저전력 모드를 켜고 끌 수 있습니다. 메뉴바의 배터리 아이콘을 클릭하면 패널이 열립니다.
+<details>
+<summary>펼친 화면</summary>
+
+<img src="docs/screenshot-expanded-ko.png" alt="Watt 전력 흐름 및 기록 화면" width="310">
+
+</details>
+
+Apple Silicon 맥북용 메뉴바 배터리 앱입니다. 배터리 아이콘을 클릭하면 잔량, 남은 시간, 소비 전력과 온도를 확인하고 저전력 모드를 켜거나 끌 수 있습니다. **전력 흐름 및 기록**을 펼치면 전력이 어디로 가는지, 배터리 상태와 24시간·7일 기록을 볼 수 있습니다.
 
 ## 요구 사항
 
@@ -12,6 +19,8 @@ Apple Silicon 맥북용 메뉴바 배터리 앱입니다. 잔량, 전력 흐름,
 - macOS 14 이상
 
 M5 MacBook, macOS 27에서 개발했습니다. 다른 기기에서는 온도나 일부 전력 값이 표시되지 않을 수 있습니다.
+
+macOS 26 이상에서는 Liquid Glass를, 이전 버전에서는 macOS 표준 메뉴 재질을 사용합니다.
 
 ## 설치
 
@@ -23,7 +32,7 @@ M5 MacBook, macOS 27에서 개발했습니다. 다른 기기에서는 온도나 
 
 ## 언어
 
-한국어, 영어, 독일어, 일본어를 지원합니다. 기본값은 맥 언어를 따르며, 지원하지 않는 언어라면 영어로 표시합니다. 패널의 톱니바퀴에서 직접 고를 수 있습니다.
+한국어, 영어, 독일어, 일본어를 지원합니다. 기본값은 맥 언어를 따르며, 지원하지 않는 언어라면 영어로 표시합니다. **전력 흐름 및 기록**을 펼친 뒤 톱니바퀴 메뉴의 **Watt 설정…**에서 언어를 고를 수 있습니다.
 
 ## 저전력 모드 권한
 
@@ -37,7 +46,7 @@ macOS는 저전력 모드를 바꿀 때 관리자 권한을 요구합니다. 스
 
 ## 삭제
 
-패널의 톱니바퀴 > `Watt 완전 삭제`를 누르세요. 권한, 자동 실행 설정, 기록을 지우고 앱을 휴지통으로 보냅니다.
+펼친 패널의 톱니바퀴 메뉴에서 **Watt 설정…**을 열고 **Watt 완전 삭제…**를 누르세요. 권한, 자동 실행 설정, 기록을 지우고 앱을 휴지통으로 보냅니다.
 
 앱을 그냥 휴지통에 버렸다면 다음 명령으로 남은 항목을 지울 수 있습니다.
 
@@ -53,8 +62,8 @@ rm -rf ~/Library/Application\ Support/Watt
 macOS 27 SDK가 들어 있는 Xcode가 필요합니다.
 
 ```bash
-./build.sh
-./make-dmg.sh
+./build.sh --build-system native
+./make-dmg.sh --build-system native
 ./demo.sh
 ./preview.sh
 ```

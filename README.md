@@ -2,9 +2,16 @@
 
 English | [한국어](README.ko.md) | [Deutsch](README.de.md) | [日本語](README.ja.md)
 
-<img src="docs/screenshot.png" alt="Watt panel" width="360">
+<img src="docs/screenshot.png" alt="Watt battery summary" width="310">
 
-A menu bar battery app for Apple silicon MacBooks. Watt shows battery level, power flow, temperature, battery health, and history charts, and lets you turn Low Power Mode on and off from the menu bar. Click the battery icon in the menu bar to open the panel.
+<details>
+<summary>Expanded view</summary>
+
+<img src="docs/screenshot-expanded.png" alt="Watt power flow and history" width="310">
+
+</details>
+
+A menu bar battery app for Apple silicon MacBooks. Click the battery icon to see the charge level, time remaining, power use, and temperature, or to toggle Low Power Mode. Expand **Power Flow and History** to see where power is going, check battery health, or view the 24-hour and 7-day charts.
 
 ## Requirements
 
@@ -12,6 +19,8 @@ A menu bar battery app for Apple silicon MacBooks. Watt shows battery level, pow
 - macOS 14 or later
 
 Developed on an M5 MacBook running macOS 27. Temperature or some power values may not appear on other models.
+
+The panel uses Liquid Glass on macOS 26 and newer and the standard macOS menu material on earlier versions.
 
 ## Install
 
@@ -23,7 +32,7 @@ Watt has no Dock icon. It appears in the menu bar.
 
 ## Language
 
-Watt is available in English, Korean, German, and Japanese. It follows your Mac's language and falls back to English. You can pick a language under the gear icon in the panel.
+Watt is available in English, Korean, German, and Japanese. It follows your Mac's language and falls back to English. To choose a language, expand **Power Flow and History**, open the gear menu, and choose **Watt Settings…**.
 
 ## Low Power Mode permission
 
@@ -37,7 +46,7 @@ Only those two commands run without a password. Watt never receives or stores yo
 
 ## Uninstall
 
-Select the gear icon in the panel, then choose Completely remove Watt. This removes the permission, launch settings, and history, and moves the app to the Trash.
+Open **Watt Settings…** from the gear menu in the expanded panel and choose **Completely remove Watt…**. This removes the permission, launch settings, and history, and moves the app to the Trash.
 
 If you dragged the app to the Trash instead, these commands remove what's left:
 
@@ -53,8 +62,8 @@ rm -rf ~/Library/Application\ Support/Watt
 Requires Xcode with the macOS 27 SDK.
 
 ```bash
-./build.sh
-./make-dmg.sh
+./build.sh --build-system native
+./make-dmg.sh --build-system native
 ./demo.sh
 ./preview.sh
 ```

@@ -2,8 +2,8 @@
 # Builds Watt.app.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
-swift build -c release --scratch-path .build
-BIN=$(swift build -c release --scratch-path .build --show-bin-path)/Watt
+swift build -c release --scratch-path .build "$@"
+BIN=$(swift build -c release --scratch-path .build "$@" --show-bin-path)/Watt
 rm -rf Watt.app
 mkdir -p Watt.app/Contents/MacOS
 cp "$BIN" Watt.app/Contents/MacOS/Watt
@@ -17,7 +17,7 @@ cat > Watt.app/Contents/Info.plist <<'P'
 <key>CFBundleName</key><string>Watt</string>
 <key>CFBundleExecutable</key><string>Watt</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.1.8</string>
+<key>CFBundleShortVersionString</key><string>1.2.0</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
 <key>CFBundleIconFile</key><string>AppIcon</string>

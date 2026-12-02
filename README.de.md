@@ -2,9 +2,16 @@
 
 [English](README.md) | [한국어](README.ko.md) | Deutsch | [日本語](README.ja.md)
 
-<img src="docs/screenshot.png" alt="Watt-Panel" width="360">
+<img src="docs/screenshot.png" alt="Watt-Batterieübersicht" width="310">
 
-Eine Menüleisten-App für die Batterie von MacBooks mit Apple Silicon. Watt zeigt Ladestand, Energiefluss, Temperatur, Batteriezustand und Verlaufsdiagramme und schaltet den Stromsparmodus direkt in der Menüleiste ein und aus. Klicke auf das Batteriesymbol in der Menüleiste, um das Panel zu öffnen.
+<details>
+<summary>Aufgeklapptes Panel</summary>
+
+<img src="docs/screenshot-expanded.png" alt="Watt-Energiefluss und Verlauf" width="310">
+
+</details>
+
+Eine Menüleisten-App für die Batterie von MacBooks mit Apple Silicon. Klicke auf das Batteriesymbol, um Ladestand, Restzeit, Stromverbrauch und Temperatur zu sehen oder den Stromsparmodus umzuschalten. Klappe **Energiefluss und Verlauf** auf, um den Energiefluss, den Batteriezustand und die Diagramme für 24 Stunden oder 7 Tage zu sehen.
 
 ## Voraussetzungen
 
@@ -12,6 +19,8 @@ Eine Menüleisten-App für die Batterie von MacBooks mit Apple Silicon. Watt zei
 - macOS 14 oder neuer
 
 Entwickelt auf einem M5 MacBook mit macOS 27. Auf anderen Modellen werden die Temperatur oder einzelne Leistungswerte eventuell nicht angezeigt.
+
+Ab macOS 26 verwendet das Panel Liquid Glass. Ältere Versionen verwenden das Standardmaterial des macOS-Menüs.
 
 ## Installation
 
@@ -23,7 +32,7 @@ Watt hat kein Dock-Symbol. Die App erscheint in der Menüleiste.
 
 ## Sprache
 
-Watt ist auf Englisch, Koreanisch, Deutsch und Japanisch verfügbar. Die App folgt der Sprache deines Macs und verwendet sonst Englisch. Du kannst die Sprache über das Zahnrad im Panel auswählen.
+Watt ist auf Englisch, Koreanisch, Deutsch und Japanisch verfügbar. Die App folgt der Sprache deines Macs und verwendet sonst Englisch. Klappe **Energiefluss und Verlauf** auf und wähle **Watt-Einstellungen …** im Zahnradmenü, um die Sprache zu ändern.
 
 ## Berechtigung für den Stromsparmodus
 
@@ -37,7 +46,7 @@ Nur diese beiden Befehle laufen ohne Passwort. Watt erhält oder speichert dein 
 
 ## Deinstallation
 
-Wähle das Zahnrad im Panel und dann Watt vollständig entfernen. Dadurch werden Berechtigung, Starteinstellungen und Verlauf gelöscht, und die App wandert in den Papierkorb.
+Öffne **Watt-Einstellungen …** über das Zahnradmenü im aufgeklappten Panel und wähle **Watt vollständig entfernen …**. Dadurch werden Berechtigung, Starteinstellungen und Verlauf gelöscht, und die App wandert in den Papierkorb.
 
 Wenn du die App stattdessen in den Papierkorb gezogen hast, entfernen diese Befehle die Reste:
 
@@ -53,8 +62,8 @@ rm -rf ~/Library/Application\ Support/Watt
 Erfordert Xcode mit dem macOS-27-SDK.
 
 ```bash
-./build.sh
-./make-dmg.sh
+./build.sh --build-system native
+./make-dmg.sh --build-system native
 ./demo.sh
 ./preview.sh
 ```

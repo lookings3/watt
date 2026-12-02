@@ -1,4 +1,5 @@
 import AppKit
+import QuartzCore
 import SwiftUI
 
 /// A borderless panel that can take keyboard focus for its switches and pickers.
@@ -9,7 +10,7 @@ private final class MenuWindow: NSPanel {
 /// Shows the panel like the macOS Wi-Fi and Bluetooth menus: no arrow, aligned to the icon's left edge,
 /// with the system menu material. Everything is built on open and released on close.
 final class MenuPanelController {
-    static let cornerRadius: CGFloat = 18
+    static let cornerRadius: CGFloat = 16
 
     var onOpen: () -> Void = {}
     var onClose: () -> Void = {}
@@ -20,21 +21,31 @@ final class MenuPanelController {
 
     private var window: MenuWindow?
     private var host: NSHostingController<AnyView>?
+    private var scrollView: NSScrollView?
     private weak var button: NSStatusBarButton?
     private var monitors: [Any] = []
     private var observers: [NSObjectProtocol] = []
-    private var sizeObservation: NSKeyValueObservation?
+    private var contentID: UUID?
+    private var pendingSize: CGSize?
 
-    func show<Content: View>(_ content: Content, below button: NSStatusBarButton) {
+    func show(model: Model, below button: NSStatusBarButton) {
         close()
         self.button = button
-        let host = NSHostingController(rootView: AnyView(content))
-        host.sizingOptions = [.preferredContentSize]
+        let (id, host) = makeHost(model: model, selection: PanelHistorySelection(), showsDetails: false)
+        contentID = id
         let size = host.view.fittingSize
         host.view.frame = NSRect(origin: .zero, size: size)
-        host.view.autoresizingMask = [.width, .height]
+        let panelFrame = frame(for: size, below: button)
+        let scroll = NSScrollView(frame: NSRect(origin: .zero, size: panelFrame.size))
+        scroll.drawsBackground = false
+        scroll.autoresizingMask = [.width, .height]
+        scroll.scrollerStyle = .overlay
+        scroll.autohidesScrollers = true
+        scroll.hasVerticalScroller = size.height > panelFrame.height
+        scroll.documentView = host.view
+        scrollToTop(scroll)
 
-        let window = MenuWindow(contentRect: NSRect(origin: .zero, size: size),
+        let window = MenuWindow(contentRect: panelFrame,
                                 styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         window.isOpaque = false
         window.backgroundColor = .clear
@@ -42,19 +53,42 @@ final class MenuPanelController {
         window.level = .popUpMenu
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
         window.isReleasedWhenClosed = false
-        window.contentView = background(for: host.view, size: size)
-        window.setFrame(frame(for: size, below: button), display: false)
+        window.contentView = background(for: scroll, size: panelFrame.size)
+        window.setFrame(panelFrame, display: false)
 
         self.window = window
         self.host = host
-        sizeObservation = host.observe(\.preferredContentSize, options: [.new]) { [weak self] host, _ in
-            DispatchQueue.main.async { self?.resize(to: host.preferredContentSize) }
-        }
+        scrollView = scroll
         window.orderFrontRegardless()
         window.makeKey()
         if #unavailable(macOS 27.0) { DispatchQueue.main.async { button.highlight(true) } }
         watchForDismissal()
         onOpen()
+    }
+
+    private func makeHost(model: Model, selection: PanelHistorySelection, showsDetails: Bool)
+        -> (UUID, NSHostingController<AnyView>) {
+        let id = UUID()
+        let root = PanelView(model: model, showsDetails: showsDetails, historySelection: selection) { [weak self, weak model] expanded in
+            guard let self, let model, self.contentID == id else { return }
+            self.replaceContents(model: model, selection: selection, showsDetails: expanded)
+        }
+        .onGeometryChange(for: CGSize.self, of: \.size) { [weak self] size in
+            self?.scheduleResize(to: size, contentID: id)
+        }
+        return (id, NSHostingController(rootView: AnyView(root)))
+    }
+
+    private func replaceContents(model: Model, selection: PanelHistorySelection, showsDetails: Bool) {
+        guard let window else { return }
+        // Measure the destination while the current view is still the only one on screen.
+        let (id, replacement) = makeHost(model: model, selection: selection, showsDetails: showsDetails)
+        replacement.view.appearance = window.effectiveAppearance
+        let size = replacement.view.fittingSize
+        guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else { return }
+        contentID = id
+        pendingSize = nil
+        resize(to: size, replacing: replacement)
     }
 
     func close() {
@@ -63,19 +97,29 @@ final class MenuPanelController {
         monitors = []
         observers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
         observers = []
-        sizeObservation = nil
+        contentID = nil
+        pendingSize = nil
         window.orderOut(nil)
         self.window = nil
         host = nil
+        scrollView = nil
         if #unavailable(macOS 27.0) { button?.highlight(false) }
         closedAt = Date()
         onClose()
     }
 
-    /// The system menu material, which blurs what's behind heavily enough to keep the text readable.
-    /// The clear glass of NSGlassEffectView let colorful windows show through too much.
+    /// Use the system glass for the panel surface, with the standard menu material on older macOS.
     private func background(for content: NSView, size: CGSize) -> NSView {
-        let effect = NSVisualEffectView(frame: NSRect(origin: .zero, size: size))
+        let bounds = NSRect(origin: .zero, size: size)
+        if #available(macOS 26.0, *) {
+            let glass = NSGlassEffectView(frame: bounds)
+            glass.style = .regular
+            glass.cornerRadius = Self.cornerRadius
+            glass.contentView = content
+            return glass
+        }
+
+        let effect = NSVisualEffectView(frame: bounds)
         effect.material = .menu
         effect.blendingMode = .behindWindow
         effect.state = .active
@@ -100,17 +144,68 @@ final class MenuPanelController {
     private func frame(for size: CGSize, below button: NSStatusBarButton) -> NSRect {
         guard let buttonWindow = button.window else { return NSRect(origin: .zero, size: size) }
         let anchor = buttonWindow.frame
-        let visible = (buttonWindow.screen ?? NSScreen.main)?.visibleFrame ?? anchor
+        let top = anchor.minY - 1
+        guard let visible = (buttonWindow.screen ?? NSScreen.main)?.visibleFrame else {
+            return NSRect(x: anchor.minX, y: top - size.height, width: size.width, height: size.height)
+        }
         let x = min(max(anchor.minX, visible.minX + 8), visible.maxX - size.width - 8)
-        let top = anchor.minY - 5
-        return NSRect(x: x, y: top - size.height, width: size.width, height: size.height)
+        let height = min(size.height, max(1, top - visible.minY - 8))
+        return NSRect(x: x, y: top - height, width: size.width, height: height)
     }
 
-    /// Keeps the top edge in place when the content changes height.
-    private func resize(to size: CGSize) {
-        guard let window, size.width > 0, size.height > 0, size != window.frame.size else { return }
-        let top = window.frame.maxY
-        window.setFrame(NSRect(x: window.frame.minX, y: top - size.height, width: size.width, height: size.height), display: true)
+    /// Multiple SwiftUI layout passes in the same turn only need the final size.
+    private func scheduleResize(to size: CGSize, contentID: UUID) {
+        guard self.contentID == contentID else { return }
+        let alreadyScheduled = pendingSize != nil
+        pendingSize = size
+        guard !alreadyScheduled else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.contentID == contentID, let size = self.pendingSize else { return }
+            self.pendingSize = nil
+            self.resize(to: size)
+        }
+    }
+
+    /// Keeps the top edge tied to the menu bar and scrolls only when the content is taller than the screen.
+    private func resize(to size: CGSize, replacing replacement: NSHostingController<AnyView>? = nil) {
+        guard let window, let button, let host, let scrollView,
+              size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else { return }
+        let contentView = (replacement ?? host).view
+        let panelFrame = frame(for: size, below: button)
+        let frameChanged = panelFrame != window.frame
+        guard replacement != nil || size != contentView.frame.size || frameChanged else { return }
+        let wasScrolling = scrollView.hasVerticalScroller
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        NSAnimationContext.runAnimationGroup { context in
+            // Size the window and glass before attaching the prepared view, then redraw together.
+            context.duration = 0
+            context.allowsImplicitAnimation = false
+            if contentView.frame.size != size { contentView.setFrameSize(size) }
+            scrollView.hasVerticalScroller = size.height > panelFrame.height
+            if frameChanged { window.setFrame(panelFrame, display: false, animate: false) }
+            window.contentView?.layoutSubtreeIfNeeded()
+            if let replacement {
+                self.host = replacement
+                scrollView.documentView = contentView
+                contentView.appearance = nil
+                window.contentView?.layoutSubtreeIfNeeded()
+            }
+            if replacement != nil || !wasScrolling || !scrollView.hasVerticalScroller {
+                scrollToTop(scrollView)
+            }
+            if frameChanged { window.invalidateShadow() }
+            window.displayIfNeeded()
+        }
+        CATransaction.commit()
+    }
+
+    private func scrollToTop(_ scroll: NSScrollView) {
+        guard let content = scroll.documentView else { return }
+        let clip = scroll.contentView
+        let top = content.isFlipped ? content.frame.minY : max(content.frame.minY, content.frame.maxY - clip.bounds.height)
+        clip.scroll(to: NSPoint(x: content.frame.minX, y: top))
+        scroll.reflectScrolledClipView(clip)
     }
 
     /// Closes on a click elsewhere, the Escape key, or a Space change, like a menu.

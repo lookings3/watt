@@ -38,54 +38,11 @@ struct PowerBandsView: View {
         return ([charger], [Band(watts: f.toMacFromAdapter, color: .gray)], [mac])
     }
 
-    private var statusLabel: (text: String, color: Color) {
-        let f = snapshot.flow
-        if snapshot.isMeasuring { return (L("측정 중", "Measuring", "Wird gemessen", "測定中"), .secondary) }
-        if !snapshot.isExternal { return (L("방전 중", "Discharging", "Entlädt", "放電中"), .secondary) }
-        if f.toMacFromBattery > 0 { return (L("충전 중 소모", "Draining while plugged in", "Entlädt trotz Netzteil", "接続中も消費"), .orange) }
-        if snapshot.isCharging { return (L("충전 중", "Charging", "Lädt", "充電中"), .green) }
-        return (L("전원 사용", "On power adapter", "Netzbetrieb", "電源使用中"), .secondary)
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            header
+        VStack(alignment: .leading, spacing: 8) {
             flow
-            Text(snapshot.flowText).font(.caption).foregroundStyle(.secondary)
+            Text(snapshot.flowText).font(.system(size: 12)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            if let rated = snapshot.adapterWatts {
-                HStack {
-                    Label(L("충전기", "Charger", "Netzteil", "充電器"), systemImage: "powerplug.fill").foregroundStyle(.secondary)
-                    Spacer()
-                    Text(snapshot.inputWatts.map { String(format: "%.1f / %d W", $0, rated) } ?? "\(rated) W")
-                        .monospacedDigit()
-                }
-                .font(.callout)
-                .padding(.horizontal, 10).padding(.vertical, 7)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.06)))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.primary.opacity(0.12), lineWidth: 0.5))
-            }
-        }
-    }
-
-    private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 6) {
-                number(L("전력 사용량", "Power usage", "Stromverbrauch", "消費電力"), snapshot.isMeasuring ? L("측정 중", "Measuring", "Wird gemessen", "測定中") : String(format: "%.1f W", snapshot.flow.macWatts))
-                number(L("전류", "Current", "Stromstärke", "電流"), snapshot.isMeasuring ? L("측정 중", "Measuring", "Wird gemessen", "測定中") : String(format: "%.0f mA", abs(snapshot.amps) * 1000))
-            }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 6) {
-                number(L("전압", "Voltage", "Spannung", "電圧"), String(format: "%.2f V", snapshot.volts), trailing: true)
-                Text(statusLabel.text).font(.callout.weight(.semibold)).foregroundStyle(statusLabel.color)
-            }
-        }
-    }
-
-    private func number(_ title: String, _ value: String, trailing: Bool = false) -> some View {
-        VStack(alignment: trailing ? .trailing : .leading, spacing: 0) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(value).font(.system(size: 19, weight: .bold, design: .monospaced))
         }
     }
 

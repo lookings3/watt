@@ -21,7 +21,7 @@ Work like the macOS battery menu, and add power flow, temperature, and history.
 
 ### 2.2 Low Power Mode switch
 
-- A row below the level bar, with a round leaf icon and a switch. The icon, switch, and level bar turn yellow when it's on.
+- A switch at the top of the summary, below the Battery title. The switch follows the Mac's accent color. Low Power Mode makes the level bar yellow.
 - Manual only. There's no automatic switching by level or power source.
 - Runs `sudo -n /usr/bin/pmset -a lowpowermode 0|1`.
 - Uses a sudo rule that allows only those two commands without a password.
@@ -31,28 +31,29 @@ Work like the macOS battery menu, and add power flow, temperature, and history.
 
 ### 2.3 Panel information
 
-- Opens like the macOS Wi-Fi and Bluetooth menus: no arrow, just below the menu bar, aligned to the icon's left edge and kept on screen.
+- Opens without an arrow, 1pt below the menu bar, aligned to the icon's left edge where space permits.
 - On macOS 27 and later, the system tracks the open panel and draws the pressed background behind the icon. The app draws no highlight of its own there. The system doesn't end the session on a second click, so a click on the icon closes the panel.
-- Uses the system menu material with 18pt corners. It closes on a click elsewhere, the Escape key, or a Space change.
-- The top of the panel is a large level bar with the percentage and remaining time inside it. A Low Power Mode row sits below it.
+- Uses regular Liquid Glass on macOS 26 and later and the standard menu material on earlier versions. Both use 16pt corners. The panel closes on an outside click, Escape, or a Space change.
+- Opens to a summary with the Low Power Mode switch, status, remaining time, a thin level bar, power use, and temperature. The level bar uses the system accent by default and status colors for Low Power Mode and low battery.
+- Power Flow and History expands the same panel. Watt measures the destination before attaching it, then changes the window and content together without an animation. On a small screen, the panel scrolls. The chart selection is preserved until the panel closes.
 
 | Item | Content |
 |---|---|
-| Status | Charging, plugged in and not charging, or on battery |
-| Time | Time until full or empty |
-| Temperature | Battery temperature in °C, shown large with a Normal, Warm (35 °C) or Hot (40 °C) label |
-| Health | Maximum capacity and cycle count, shown small beside the temperature |
+| Status | Charging, on the adapter, assisted by the battery while plugged in, or on battery |
+| Time | Time until full or empty, when available |
+| Temperature | Battery temperature in °C in the summary, when available |
+| Electrical readings | Battery voltage and current in the expanded panel |
+| Health | Maximum capacity and cycle count in the expanded panel |
 
 ### 2.4 History and charts
 
 - Saves level, power, temperature, charging state, and Low Power Mode state every minute.
 - Charts level, power, or temperature over 24 hours or 7 days.
 - The time axis always covers the selected period, even with fewer records.
-- The 24-hour chart labels every 6 hours. The 7-day chart labels each weekday.
+- The plot uses six-hour grid lines for 24 hours and daily grid lines for 7 days. The endpoints are labeled Yesterday or 7 days ago, and Now.
 - Points cover 15 minutes in the 24-hour chart and 2 hours in the 7-day chart. Level uses the last value, while power and temperature use the average.
 - Level stays one smooth line across periods without records, since it keeps existing while the Mac is idle. Only the time before the first record is shaded as No records.
-- Level shades time spent charging in a stronger green, with a white bolt in each stretch and a small legend.
-- Time labels too close to either chart edge are hidden so they don't get cut off.
+- The level chart uses stronger shading during charging and shows a charging legend below the plot.
 - Power and temperature break the line and shade those periods. Stretches of 4 hours or more in the 24-hour chart are labeled Not in use.
 - Power has a 0 W baseline. Temperature always spans at least 10 °C.
 - Deletes records after 30 days.
@@ -64,18 +65,17 @@ Work like the macOS battery menu, and add power flow, temperature, and history.
 
 ### 2.6 Power flow
 
-- Sits below the battery information.
-- Shows power usage, current, voltage, and charging state at the top.
+- Appears first in Power Flow and History.
+- Shows the flow diagram and a status sentence, followed by adapter input and rated power if available, voltage and current, and battery health.
 - Connects charger, Mac, and battery tiles with flat translucent bands. No gradients.
 - Each band shows its wattage. There's no flowing animation.
 - Band thickness and curves follow the power share. They animate for 0.5 seconds only when values change.
 - Only bands charging the battery are green. Battery use and bands to the Mac are neutral.
-- A status sentence and the charger's input and rated power appear below.
 - If power reads 0 on battery, as it can right after waking, the app shows Measuring and skips that record.
 
 ### 2.7 Settings
 
-- The gear icon opens a small settings window.
+- The expanded panel's gear menu provides Watt Settings and Quit Watt.
 - Language: System, Korean, English, German, or Japanese.
 - Open at login.
 - Restart automatically: reopens the app after a crash, but not after Quit Watt.

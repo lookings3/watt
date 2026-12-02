@@ -2,7 +2,7 @@
 # Builds dist/Watt.dmg.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
-./build.sh
+./build.sh "$@"
 rm -rf dist
 mkdir -p dist/stage
 cp -R Watt.app dist/stage/

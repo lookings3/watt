@@ -16,16 +16,16 @@ enum PreviewState: String, CaseIterable, Identifiable {
 }
 
 final class PreviewSettings: ObservableObject {
-    @Published var level = 85.0
+    @Published var level = 97.0
     @Published var state = PreviewState.battery
     @Published var lowPower = false
-    @Published var load = 6.0
+    @Published var load = 5.8
     @Published var chargeWatts = 25.0
     @Published var adapter = 65
-    @Published var temperature = 27.0
+    @Published var temperature = 27.2
     @Published var health = 100.0
     @Published var cycles = 22.0
-    @Published var minutes = 300.0
+    @Published var minutes = 700.0
     @Published var language = AppLanguage.system
     @Published var darkPanel = true
 }
@@ -129,9 +129,8 @@ struct PreviewView: View {
                     iconPreviews
                     PanelView(model: model)
                         .id("\(settings.language.rawValue)-\(settings.darkPanel)")
-                        .background(Color(nsColor: .windowBackgroundColor))
-                        .clipShape(RoundedRectangle(cornerRadius: 18))
-                        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.primary.opacity(0.12), lineWidth: 0.5))
+                        .background(PreviewMenuMaterial(isDark: settings.darkPanel))
+                        .clipShape(RoundedRectangle(cornerRadius: MenuPanelController.cornerRadius))
                         .environment(\.colorScheme, settings.darkPanel ? .dark : .light)
                 }
                 .padding(.vertical, 4)
@@ -214,6 +213,22 @@ struct PreviewView: View {
             Text("메뉴바에도 이 앱의 아이콘이 하나 더 떠 있어요. 기본 배터리 아이콘 옆에서 비교해 보세요.")
                 .font(.caption).foregroundStyle(.secondary)
         }
+    }
+}
+
+private struct PreviewMenuMaterial: NSViewRepresentable {
+    let isDark: Bool
+
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.material = .menu
+        view.blendingMode = .withinWindow
+        view.state = .active
+        return view
+    }
+
+    func updateNSView(_ view: NSVisualEffectView, context: Context) {
+        view.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
     }
 }
 

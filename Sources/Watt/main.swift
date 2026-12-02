@@ -70,7 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             menu.close()
         } else if !menu.justClosed {
             // Builds the panel on open and releases it on close so nothing renders while it's closed.
-            menu.show(PanelView(model: model), below: button)
+            menu.show(model: model, below: button)
         }
     }
 }
@@ -85,7 +85,7 @@ extension AppDelegate: NSStatusItemExpandedInterfaceDelegate {
             return
         }
         guard let button = statusItem.button else { return }
-        menu.show(PanelView(model: model), below: button)
+        menu.show(model: model, below: button)
     }
 
     func statusItemDidEndExpandedInterfaceSession(_ statusItem: NSStatusItem, animated: Bool) {
@@ -106,15 +106,21 @@ func render(to dir: String) {
     model.snapshot = Battery.read()
     model.lowPower = System.lowPowerEnabled
     let now = Date()
-    model.history = (0..<600).map { i in
-        Sample(date: now.addingTimeInterval(Double(i - 600) * 120), percent: 100 - i / 8,
-               watts: -6 - Double(i % 40) / 8, temperature: 28 + Double(i % 90) / 30, charging: false, lowPower: false)
+    let levels = [78, 76, 67, 66, 82, 79, 78, 81, 84, 88, 99, 100, 100, 100, 100, 98, 97]
+    model.history = levels.enumerated().map { i, level in
+        let charging = (3...4).contains(i) || (8...11).contains(i)
+        return Sample(date: now.addingTimeInterval(Double(i - 16) * 5_350 - 60), percent: level,
+                      watts: charging ? 25 : -5.8, temperature: charging ? 34.5 : 27.2,
+                      charging: charging, lowPower: false)
     }
     func write(_ rep: NSBitmapImageRep, _ name: String) {
         try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir + "/" + name))
     }
-    func capture(_ name: String) {
-        let host = NSHostingView(rootView: PanelView(model: model).background(Color(white: 0.16)).environment(\.colorScheme, .dark))
+    func capture(_ name: String, showsDetails: Bool = false) {
+        let host = NSHostingView(rootView: PanelView(model: model, showsDetails: showsDetails)
+            .background(Color(white: 0.16))
+            .clipShape(RoundedRectangle(cornerRadius: MenuPanelController.cornerRadius))
+            .environment(\.colorScheme, .dark))
         host.frame = NSRect(origin: .zero, size: host.fittingSize)
         let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = host
@@ -143,14 +149,22 @@ func render(to dir: String) {
             s.isExternal = external; s.isCharging = charging; s.watts = watts; s.systemLoad = load
             s.inputWatts = input; s.adapterWatts = external ? 65 : nil; s.amps = watts / max(s.volts, 1)
             s.percent = 72; s.minutesRemaining = 62 // Fixed sample values for screenshots.
+            s.temperature = s.temperature ?? 27.2
             model.snapshot = s
-            capture(name)
+            capture(name, showsDetails: true)
         }
         scenario("flow-measuring.png", external: false, charging: false, watts: 0, load: 0, input: nil)
         scenario("flow-battery.png", external: false, charging: false, watts: -7.5, load: 7.5, input: nil)
         scenario("flow-charging.png", external: true, charging: true, watts: 27.3, load: 8.7, input: 36)
         scenario("flow-idle.png", external: true, charging: false, watts: 0, load: 9, input: 9.5)
         scenario("flow-draining.png", external: true, charging: false, watts: -3.8, load: 7.6, input: 3.8)
+        s.isExternal = false; s.isCharging = false; s.percent = 97; s.minutesRemaining = 700
+        s.volts = 12.95; s.amps = -0.446; s.watts = s.volts * s.amps; s.systemLoad = 5.8
+        s.healthPercent = 99.2; s.cycleCount = 35
+        s.inputWatts = nil; s.adapterWatts = nil; s.temperature = 27.2
+        model.snapshot = s
+        capture("summary-battery.png")
+        capture("expanded-battery.png", showsDetails: true)
     }
     let cases: [(String, Int, Bool, Bool, Bool)] = [
         ("icon-72-light.png", 72, false, false, false), ("icon-72-dark.png", 72, false, false, true),
@@ -184,6 +198,7 @@ func render(to dir: String) {
 
 let args = CommandLine.arguments
 if let i = args.firstIndex(of: "--render-lang"), i + 1 < args.count {
+    Language.persists = false
     Language.shared.setting = ["ko": .korean, "en": .english, "de": .german, "ja": .japanese][args[i + 1]] ?? .english
 }
 if args.contains("--dump") { dump(); exit(0) }

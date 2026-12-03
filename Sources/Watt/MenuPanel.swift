@@ -27,11 +27,13 @@ final class MenuPanelController {
     private var observers: [NSObjectProtocol] = []
     private var contentID: UUID?
     private var pendingSize: CGSize?
+    private let detailsStateFile = Storage.directory.appendingPathComponent("panel-expanded")
+    private lazy var showsDetails = (try? String(contentsOf: detailsStateFile, encoding: .utf8)) == "true"
 
     func show(model: Model, below button: NSStatusBarButton) {
         close()
         self.button = button
-        let (id, host) = makeHost(model: model, selection: PanelHistorySelection(), showsDetails: false)
+        let (id, host) = makeHost(model: model, selection: PanelHistorySelection(), showsDetails: showsDetails)
         contentID = id
         let size = host.view.fittingSize
         host.view.frame = NSRect(origin: .zero, size: size)
@@ -49,7 +51,12 @@ final class MenuPanelController {
                                 styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         window.isOpaque = false
         window.backgroundColor = .clear
-        window.hasShadow = true
+        if #available(macOS 26.0, *) {
+            // The window shadow can trace a rectangle around the rounded glass.
+            window.hasShadow = false
+        } else {
+            window.hasShadow = true
+        }
         window.level = .popUpMenu
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
         window.isReleasedWhenClosed = false
@@ -89,6 +96,9 @@ final class MenuPanelController {
         contentID = id
         pendingSize = nil
         resize(to: size, replacing: replacement)
+        self.showsDetails = showsDetails
+        try? FileManager.default.createDirectory(at: Storage.directory, withIntermediateDirectories: true)
+        try? String(showsDetails).write(to: detailsStateFile, atomically: true, encoding: .utf8)
     }
 
     func close() {
@@ -194,7 +204,7 @@ final class MenuPanelController {
             if replacement != nil || !wasScrolling || !scrollView.hasVerticalScroller {
                 scrollToTop(scrollView)
             }
-            if frameChanged { window.invalidateShadow() }
+            if frameChanged && window.hasShadow { window.invalidateShadow() }
             window.displayIfNeeded()
         }
         CATransaction.commit()

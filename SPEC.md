@@ -34,8 +34,9 @@ Work like the macOS battery menu, and add power flow, temperature, and history.
 - Opens without an arrow, 1pt below the menu bar, aligned to the icon's left edge where space permits.
 - On macOS 27 and later, the system tracks the open panel and draws the pressed background behind the icon. The app draws no highlight of its own there. The system doesn't end the session on a second click, so a click on the icon closes the panel.
 - Uses regular Liquid Glass on macOS 26 and later and the standard menu material on earlier versions. Both use 16pt corners. The panel closes on an outside click, Escape, or a Space change.
-- Opens to a summary with the Low Power Mode switch, status, remaining time, a thin level bar, power use, and temperature. The level bar uses the system accent by default and status colors for Low Power Mode and low battery.
+- The summary shows the Low Power Mode switch, status, remaining time, a thin level bar, power use, and temperature. The level bar uses the system accent by default and status colors for Low Power Mode and low battery.
 - Power Flow and History expands the same panel. Watt measures the destination before attaching it, then changes the window and content together without an animation. On a small screen, the panel scrolls. The chart selection is preserved until the panel closes.
+- On first use, the panel opens to the summary. Watt remembers whether it was last expanded or collapsed, including after a restart.
 
 | Item | Content |
 |---|---|

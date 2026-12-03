@@ -4,7 +4,7 @@
 
 | 기본 화면 | 펼친 화면 |
 | :---: | :---: |
-| <img src="docs/screenshot.png" alt="Watt 배터리 요약 화면" width="270"> | <img src="docs/screenshot-expanded.png" alt="Watt 전력 흐름 및 기록 화면" width="270"> |
+| <img src="docs/screenshot-ko.png" alt="Watt 배터리 요약 화면" width="270"> | <img src="docs/screenshot-expanded-ko.png" alt="Watt 전력 흐름 및 기록 화면" width="270"> |
 
 Apple Silicon 맥북용 메뉴바 배터리 앱입니다. 배터리 아이콘을 클릭하면 잔량, 남은 시간, 소비 전력과 온도를 확인하고 저전력 모드를 켜거나 끌 수 있습니다. **전력 흐름 및 기록**을 펼치면 전력이 어디로 가는지, 배터리 상태와 24시간·7일 기록을 볼 수 있습니다.
 

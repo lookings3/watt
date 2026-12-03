@@ -2,14 +2,9 @@
 
 English | [한국어](README.ko.md) | [Deutsch](README.de.md) | [日本語](README.ja.md)
 
-<img src="docs/screenshot.png" alt="Watt battery summary" width="310">
-
-<details>
-<summary>Expanded view</summary>
-
-<img src="docs/screenshot-expanded.png" alt="Watt power flow and history" width="310">
-
-</details>
+| Battery summary | Expanded panel |
+| :---: | :---: |
+| <img src="docs/screenshot.png" alt="Watt battery summary" width="270"> | <img src="docs/screenshot-expanded.png" alt="Watt power flow and history" width="270"> |
 
 A menu bar battery app for Apple silicon MacBooks. Click the battery icon to see the charge level, time remaining, power use, and temperature, or to toggle Low Power Mode. Expand **Power Flow and History** to see where power is going, check battery health, or view the 24-hour and 7-day charts.
 

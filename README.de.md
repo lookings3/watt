@@ -2,14 +2,9 @@
 
 [English](README.md) | [한국어](README.ko.md) | Deutsch | [日本語](README.ja.md)
 
-<img src="docs/screenshot.png" alt="Watt-Batterieübersicht" width="310">
-
-<details>
-<summary>Aufgeklapptes Panel</summary>
-
-<img src="docs/screenshot-expanded.png" alt="Watt-Energiefluss und Verlauf" width="310">
-
-</details>
+| Batterieübersicht | Aufgeklapptes Panel |
+| :---: | :---: |
+| <img src="docs/screenshot.png" alt="Watt-Batterieübersicht" width="270"> | <img src="docs/screenshot-expanded.png" alt="Watt-Energiefluss und Verlauf" width="270"> |
 
 Eine Menüleisten-App für die Batterie von MacBooks mit Apple Silicon. Klicke auf das Batteriesymbol, um Ladestand, Restzeit, Stromverbrauch und Temperatur zu sehen oder den Stromsparmodus umzuschalten. Klappe **Energiefluss und Verlauf** auf, um den Energiefluss, den Batteriezustand und die Diagramme für 24 Stunden oder 7 Tage zu sehen.
 

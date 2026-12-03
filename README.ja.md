@@ -2,14 +2,9 @@
 
 [English](README.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | 日本語
 
-<img src="docs/screenshot.png" alt="Wattのバッテリー概要" width="310">
-
-<details>
-<summary>展開したパネル</summary>
-
-<img src="docs/screenshot-expanded.png" alt="Wattの電力フローと履歴" width="310">
-
-</details>
+| バッテリー概要 | 展開したパネル |
+| :---: | :---: |
+| <img src="docs/screenshot.png" alt="Wattのバッテリー概要" width="270"> | <img src="docs/screenshot-expanded.png" alt="Wattの電力フローと履歴" width="270"> |
 
 Appleシリコン搭載MacBook向けのメニューバー用バッテリーアプリです。バッテリーアイコンをクリックすると、残量、残り時間、消費電力、温度を確認でき、低電力モードも切り替えられます。**電力フローと履歴**を開くと、電力の流れ、バッテリーの状態、24時間または7日間の履歴グラフを表示できます。
 
